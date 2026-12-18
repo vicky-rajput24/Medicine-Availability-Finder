@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediFinder | Medicine Availability Finder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+      
+        <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</head>
+
+<body>
+<!-- ================= HEADER ================= -->
+
+<header>
+           
+    <div class="logo">
+        <i class="fa-solid fa-capsules"></i>
+        <h2>MediFinder</h2>
+    </div>
+
+    <button class="mobile-nav-toggle" id="mobileNavToggle" onclick="toggleMobileNav()" title="Toggle Menu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <nav id="mainNav">
+        <a href="#" onclick="closeMobileNav()">Home</a>
+        <a href="#searchInput" onclick="closeMobileNav()">Search</a>
+        <a href="#nearbyPharmaciesSection" onclick="closeMobileNav()">Pharmacy</a>
+        <a href="pharmacy-dashboard.html">Store Login</a>
+        <a href="admin-dashboard.html">Admin</a>
+    </nav>
+
+  <div class="buttons">
+    <a href="login.html" id="headerLoginBtn" class="header-login-btn">
+      <i class="fa-solid fa-right-to-bracket"></i> Login
+    </a>
+
+  <div id="userProfile" class="user-profile" onclick="toggleProfileMenu(event)">
+
+    <i class="fa-solid fa-user"></i>
+
+    <span id="userFirstName"></span>
+
+    
+
+    <div id="profileMenu" class="profile-menu">
+
+        <div class="profile-header">
+            <i class="fa-solid fa-circle-user"></i>
+
+            <div>
+                <strong id="profileFullName"></strong>
+                <small id="profileEmail"></small>
+            </div>
+        </div>
+
+        <hr>
+
+        <button onclick="openCustomerProfile(event)">
+            <i class="fa-solid fa-user"></i>
+            My Profile
+        </button>
+    <button onclick="showNotifications(event)">
+    <i class="fa-solid fa-bell"></i>
+    Notifications
+
+    <span
+        id="notificationBadge"
+        class="notification-badge">
+        0
+    </span>
+</button>
+
+        <button onclick="showMyReservations(event)">
+            <i class="fa-solid fa-calendar-check"></i>
+            My Reservations
+        </button>
+        <!-- ================= NOTIFICATIONS MODAL ================= -->
+
+<div class="modal" id="notificationsModal">
+
+    <div class="modal-box notifications-box">
+
+        <span
+            class="close"
+            onclick="closeNotifications()">
+            &times;
+        </span>
+
+        <h2>
+            <i class="fa-solid fa-bell"></i>
+            Notifications
+        </h2>
+
+        <div id="notificationsContent">
+        </div>
+
+    </div>
+
+</div>
+
+        <button onclick="customerLogout(event)" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+</header>
+<!-- ================= HERO SECTION ================= -->
+
+<section class="hero">
+
+    <div class="hero-left">
+
+        <h1>
+
+            Find Your Medicine <br>
+
+            Anytime, Anywhere 💊
+
+        </h1>
+
+        <p>
+
+            Search medicines from nearby pharmacies, check live stock,
+            reserve medicines instantly and save your time.
+
+        </p>
+<div class="search-area">
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search Medicine..."
+            autocomplete="off"
+            oninput="showMedicineSuggestions()"
+        >
+
+        <button onclick="searchMedicine()">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+    </div>
+
+    <div
+        id="medicineSuggestions"
+        class="medicine-suggestions">
+    </div>
+
+</div>
+        <!-- Advanced Search Filters -->
+<div class="search-filters">
+
+    <select id="availabilityFilter">
+        <option value="all">All Medicines</option>
+        <option value="available">Available</option>
+        <option value="limited">Limited Stock</option>
+        <option value="out">Out of Stock</option>
+    </select>
+
+    <select id="priceFilter">
+        <option value="all">Sort by Price</option>
+        <option value="low-high">Price: Low to High</option>
+        <option value="high-low">Price: High to Low</option>
+    </select>
+
+    <select id="distanceFilter">
+        <option value="all">Sort by Distance</option>
+        <option value="nearest">Nearest First</option>
+        <option value="farthest">Farthest First</option>
+    </select>
+
+</div>
+
+    </div>
+
+    <div class="hero-right">
+
+        <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=700"
+            alt="Medicine">
+
+    </div>
+
+</section>
+<!-- ================= SEARCH RESULT ================= -->
+
+<section class="medicine-section">
+
+    <h2>Popular Medicines</h2>
+
+    <div class="medicine-container" id="medicineContainer">
+
+    </div>
+
+</section>
+
+<!-- ================= PHARMACY SECTION ================= -->
+
+<section id="nearbyPharmaciesSection" class="pharmacy-section">
+
+
+    <div id="pharmacyContainer" class="pharmacy-container">
+
+    </div>
+
+</section>
+<!-- ================= STATS SECTION ================= -->
+
+<section class="stats">
+
+    <div class="stat-card">
+
+        <i class="fa-solid fa-pills"></i>
+
+        <h2>10,000+</h2>
+
+        <p>Medicines</p>
+
+    </div>
+
+    <div class="stat-card">
+
+        <i class="fa-solid fa-store"></i>
+
+        <h2>500+</h2>
+
+        <p>Pharmacies</p>
+
+    </div>
+
+    <div class="stat-card">
+
+        <i class="fa-solid fa-users"></i>
+
+        <h2>50,000+</h2>
+
+        <p>Customers</p>
+
+    </div>
+
+    <div class="stat-card">
+
+        <i class="fa-solid fa-calendar-check"></i>
+
+        <h2>20,000+</h2>
+
+        <p>Reservations</p>
+
+    </div>
+
+</section>
+<!-- ================= FEATURES SECTION ================= -->
+
+<section class="features">
+
+    <div class="section-title">
+
+        <h2>Why Choose MediFinder?</h2>
+
+        <p>Everything you need to find and reserve medicines quickly.</p>
+
+    </div>
+
+    <div class="feature-container">
+
+        <div class="feature-card">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>Smart Search</h3>
+            <p>Search medicines by brand or generic name instantly.</p>
+        </div>
+
+       <div class="feature-card" onclick="openNearestPharmacy()">
+    
+    <i class="fa-solid fa-location-dot"></i>
+
+    <h3>Nearby Pharmacy</h3>
+
+    <p>
+        Find the nearest pharmacy with available stock.
+    </p>
+
+</div>
+
+        <div class="feature-card">
+            <i class="fa-solid fa-box-open"></i>
+            <h3>Live Stock</h3>
+            <p>Check medicine availability in real time.</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fa-solid fa-capsules"></i>
+            <h3>Reserve Medicine</h3>
+            <p>Reserve medicines before visiting the pharmacy.</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fa-solid fa-bell"></i>
+            <h3>Notifications</h3>
+            <p>Receive instant alerts for reservations and stock updates.</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fa-solid fa-bolt"></i>
+            <h3>Fast Service</h3>
+            <p>Save time with quick medicine search and booking.</p>
+        </div>
+
+    </div>
+
+</section>
+<!-- ================= LOGIN MODAL ================= -->
+
+<div class="modal" id="loginModal">
+
+    <div class="modal-box">
+
+        <span class="close" onclick="closeLogin()">&times;</span>
+
+        <h2>Login</h2>
+
+        <form>
+
+            <input type="email" id="loginEmail" placeholder="Enter Email" required>
+
+<input type="password" id="loginPassword" placeholder="Enter Password" required>
+
+           <button type="button" onclick="loginUser()">
+    Login
+</button>
+
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="#" onclick="openRegister()">
+                Register
+            </a>
+        </p>
+
+    </div>
+
+</div>
+<!-- ================= REGISTER MODAL ================= -->
+
+<div class="modal" id="registerModal">
+
+    <div class="modal-box">
+
+        <span class="close" onclick="closeRegister()">&times;</span>
+
+        <h2>Create Account</h2>
+
+        <form>
+
+            <input type="text" placeholder="Full Name" required>
+
+            <input type="email" placeholder="Email Address" required>
+
+            <input type="tel" placeholder="Mobile Number" required>
+
+            <input type="password" placeholder="Password" required>
+
+            <input type="password" placeholder="Confirm Password" required>
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p>
+
+            Already have an account?
+
+            <a href="#" onclick="openLoginFromRegister()">
+
+                Login
+
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ================= CUSTOMER PROFILE MODAL ================= -->
+
+<div class="modal" id="profileModal">
+
+    <div class="modal-box profile-box">
+
+        <span class="close" onclick="closeCustomerProfile()">
+            &times;
+        </span>
+
+        <div class="profile-icon">
+            <i class="fa-solid fa-circle-user"></i>
+        </div>
+
+        <h2>My Profile</h2>
+
+        <div class="profile-details">
+
+            <label>Full Name</label>
+            <input
+                type="text"
+                id="profileNameInput"
+                readonly
+            >
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="profileEmailInput"
+                readonly
+            >
+
+            <label>Mobile Number</label>
+            <input
+                type="tel"
+                id="profileMobileInput"
+                readonly
+            >
+
+        </div>
+
+        <button
+            type="button"
+            id="editProfileBtn"
+            onclick="editCustomerProfile()">
+            <i class="fa-solid fa-pen"></i>
+            Edit Profile
+        </button>
+
+        <button
+            type="button"
+            id="saveProfileBtn"
+            onclick="saveCustomerProfile()"
+            style="display:none;">
+            <i class="fa-solid fa-check"></i>
+            Save Changes
+        </button>
+
+    </div>
+
+</div>
+<!-- ================= RESERVATION MODAL ================= -->
+
+<div class="modal" id="reserveModal">
+
+    <div class="modal-box">
+
+        <span class="close" onclick="closeReserve()">&times;</span>
+
+        <h2>Reserve Medicine</h2>
+
+        <form>
+
+            <label for="customerName">Customer Name</label>
+            <input type="text" id="customerName" placeholder="Your Name" required>
+
+            <label for="customerMobile">Mobile Number</label>
+            <input type="text" id="customerMobile" placeholder="Mobile Number" required>
+
+            <label for="selectedMedicine">Selected Medicine</label>
+            <input type="text" id="selectedMedicine" readonly>
+
+            <label for="reservationQuantity">Quantity</label>
+            <input
+                type="number"
+                id="reservationQuantity"
+                placeholder="Quantity"
+                min="1"
+                value="1"
+                oninput="updateReservationPriceSummary()"
+            >
+
+            <div class="reservation-price-box" id="reservationPriceBox">
+                <div class="price-row">
+                    <span>Unit Price:</span>
+                    <strong id="reservationUnitPrice">₹0</strong>
+                </div>
+                <div class="price-row total-row">
+                    <span>Total Amount:</span>
+                    <strong id="reservationTotalPrice">₹0</strong>
+                </div>
+            </div>
+
+            <label for="customerAddress">Delivery / Pickup Address</label>
+            <textarea
+                id="customerAddress"
+                placeholder="Enter your full address"
+                rows="3"
+            ></textarea>
+
+            <label for="paymentMethod">Select Payment Method</label>
+            <select id="paymentMethod" required onchange="onPaymentMethodChange()">
+                <option value="">Choose Payment Method</option>
+                <option value="UPI">⚡ Direct UPI QR Code (GPay / PhonePe / Paytm / BHIM)</option>
+                <option value="COD">💵 Cash on Delivery (COD)</option>
+            </select>
+
+            <button type="button" id="confirmReserveBtn" onclick="confirmReservation()">
+                Proceed to Reserve
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ================= UPI QR PAYMENT MODAL ================= -->
+<div class="modal" id="upiPaymentModal">
+    <div class="modal-box upi-modal-box">
+        <span class="close" onclick="closeUpiPaymentModal()">&times;</span>
+
+        <div class="upi-header">
+            <div class="upi-logo-badge">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <h2>Direct UPI Payment</h2>
+            <p>Scan & Pay instantly using any UPI App</p>
+        </div>
+
+        <div class="upi-amount-card">
+            <div>
+                <small>Amount to Pay</small>
+                <h3 id="upiModalAmount">₹0</h3>
+            </div>
+            <div class="upi-for-details">
+                <strong id="upiModalMedicine">Medicine Name</strong>
+                <small id="upiModalPharmacy">Pharmacy Name</small>
+            </div>
+        </div>
+
+        <div class="upi-qr-section">
+            <div id="upiQrCodeContainer" class="upi-qr-wrapper">
+                <!-- Dynamic QR code rendered here -->
+            </div>
+            <p class="scan-instruction">
+                <i class="fa-solid fa-camera"></i> Open <strong>GPay, PhonePe, Paytm</strong> or any UPI App & scan this QR
+            </p>
+        </div>
+
+        <div class="upi-apps-row">
+            <span class="app-tag"><i class="fa-brands fa-google-pay"></i> GPay</span>
+            <span class="app-tag"><i class="fa-solid fa-mobile-screen-button"></i> PhonePe</span>
+            <span class="app-tag"><i class="fa-solid fa-wallet"></i> Paytm</span>
+            <span class="app-tag"><i class="fa-solid fa-building-columns"></i> BHIM / Cred</span>
+        </div>
+
+        <div class="upi-id-bar">
+            <span>UPI ID: <strong id="upiModalVpa">medifinder@upi</strong></span>
+            <button type="button" class="copy-upi-btn" onclick="copyUpiId()">
+                <i class="fa-regular fa-copy"></i> Copy
+            </button>
+        </div>
+
+        <div class="upi-intent-wrapper">
+            <a id="upiIntentLink" href="#" class="upi-intent-btn">
+                <i class="fa-solid fa-mobile-screen"></i> Pay via UPI App (Mobile)
+            </a>
+        </div>
+
+        <div class="utr-verification-box">
+            <label for="upiUtrNumber">
+                <i class="fa-solid fa-shield-halved"></i> 
+                Enter 12-Digit UTR / UPI Ref Number
+            </label>
+            <small>After payment, find the 12-digit UTR/Ref No in your UPI app receipt and enter it below:</small>
+            <input 
+                type="text" 
+                id="upiUtrNumber" 
+                placeholder="e.g. 412356789012" 
+                maxlength="20"
+                autocomplete="off"
+            >
+            <button type="button" class="complete-upi-btn" onclick="submitUpiPayment()">
+                <i class="fa-solid fa-check-circle"></i> Verify & Complete Reservation
+            </button>
+        </div>
+    </div>
+</div>
+<!-- ================= MY RESERVATIONS MODAL ================= -->
+
+<div class="modal" id="myReservationsModal">
+
+    <div class="modal-box reservations-box">
+
+        <span
+            class="close"
+            onclick="closeMyReservations()">
+            &times;
+        </span>
+
+        <h2>
+            <i class="fa-solid fa-calendar-check"></i>
+            My Reservations
+        </h2>
+
+        <div id="myReservationsContent">
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ================= MEDICINE DETAILS MODAL ================= -->
+
+<div class="modal" id="medicineDetailsModal">
+
+    <div class="medicine-details-modal">
+
+        <span
+            class="close"
+            onclick="closeMedicineDetails()">
+            &times;
+        </span>
+
+        <h2>
+            <i class="fa-solid fa-pills"></i>
+            Medicine Details
+        </h2>
+
+        <div class="details-content">
+
+            <h3 id="detailsMedicineName"></h3>
+
+            <p>
+                <strong>Company:</strong>
+                <span id="detailsCompany"></span>
+            </p>
+
+            <p>
+                🏥 <strong>Pharmacy:</strong>
+                <span id="detailsPharmacy"></span>
+            </p>
+
+            <p>
+                💰 <strong>Price:</strong>
+                <span id="detailsPrice"></span>
+            </p>
+
+            <p>
+                📦 <strong>Stock:</strong>
+                <span id="detailsStock"></span>
+            </p>
+
+            <p>
+                📅 <strong>Expiry:</strong>
+                <span id="detailsExpiry"></span>
+            </p>
+
+            <p>
+                📍 <strong>Distance:</strong>
+                <span id="detailsDistance"></span>
+            </p>
+
+        </div>
+
+        <button
+            class="reserve-btn details-reserve-btn"
+            onclick="openReserve(
+                document.getElementById('detailsMedicineName').textContent
+            )">
+
+            <i class="fa-solid fa-calendar-check"></i>
+            Reserve Medicine
+
+        </button>
+
+    </div>
+
+</div>
+<!-- Pharmacy Map Modal -->
+<div id="pharmacyMapModal" class="pharmacy-map-modal">
+
+    <div class="pharmacy-map-box">
+
+        <div class="map-header">
+
+            <div>
+                <h2 id="mapPharmacyName">
+                    🏥 Pharmacy Location
+                </h2>
+
+                <p id="mapDistance">
+                    📍 Calculating distance...
+                </p>
+            </div>
+
+            <button
+                class="map-close-btn"
+                onclick="closePharmacyMap()">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="pharmacyMap"></div>
+
+        <div class="map-footer">
+
+            <div>
+                <span>📍</span>
+                <strong>Pharmacy</strong>
+            </div>
+
+            <div>
+                <span>👤</span>
+                <strong>Your Location</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</body>
+
+<script src="api.js"></script>
+<script src="script.js"></script>
+
+
+</html>

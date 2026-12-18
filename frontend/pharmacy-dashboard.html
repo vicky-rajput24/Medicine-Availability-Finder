@@ -1,0 +1,574 @@
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Pharmacy Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+</head>
+
+<body>
+<div class="sidebar-overlay pharmacy-sidebar-overlay" id="pharmacySidebarOverlay" onclick="togglePharmacySidebar()"></div>
+<h2 id="loggedPharmacyName" style="display:none;">Loading Pharmacy...</h2>
+    <div class="sidebar">
+
+   <div class="pharmacy-sidebar-top">
+       <h2>🏥 Pharmacy</h2>
+       <button class="pharmacy-close-btn" onclick="togglePharmacySidebar()"><i class="fa-solid fa-xmark"></i></button>
+   </div>
+
+<ul>
+
+    <li id="dashboardBtn" class="active">
+        <i class="fa-solid fa-house"></i>
+        Dashboard
+    </li>
+
+    <li id="addMedicineBtn">
+        <i class="fa-solid fa-pills"></i>
+        Add Medicine
+    </li>
+
+    <li id="inventoryBtn">
+        <i class="fa-solid fa-box"></i>
+        Inventory
+    </li>
+
+    <li id="purchaseBtn">
+        <i class="fa-solid fa-cart-shopping"></i>
+        Purchase Entry
+    </li>
+
+    <li id="salesBtn">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+        Sales Entry
+    </li>
+
+    <li id="lowStockBtn">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Low Stock
+    </li>
+
+    <li id="expiryBtn">
+        <i class="fa-solid fa-clock"></i>
+        Expiry Alerts
+    </li>
+
+    <li id="reservationBtn">
+        <i class="fa-solid fa-calendar-check"></i>
+        Reservations
+    </li>
+
+    <li id="reportsBtn">
+        <i class="fa-solid fa-chart-column"></i>
+        Reports
+    </li>
+    <li id="notificationsBtn">
+    <i class="fa-solid fa-bell"></i>
+    Notifications
+    <span id="notificationCount">0</span>
+</li>
+
+</ul>
+
+</div>
+
+<header class="dashboard-header">
+
+   <div class="pharmacy-dashboard-header">
+
+       <div class="pharmacy-header-left">
+           <button class="pharmacy-menu-btn" onclick="togglePharmacySidebar()" title="Toggle Menu">
+               <i class="fa-solid fa-bars"></i>
+           </button>
+           <div class="pharmacy-title">
+               <h1>🏥 Pharmacy Dashboard</h1>
+               <p id="currentPharmacyName"></p>
+           </div>
+       </div>
+
+       <div class="pharmacy-header-right">
+           <a href="index.html" target="_blank" class="pharmacy-site-link"><i class="fa-solid fa-house"></i> Customer Site</a>
+           <button class="pharmacy-logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+       </div>
+
+   </div>
+
+   
+
+</header>
+
+<main class="dashboard-main">
+
+    <!-- ================= DASHBOARD ================= -->
+
+<section id="dashboardSection" class="dashboard-cards">
+
+    <div class="card">
+        <i class="fa-solid fa-pills"></i>
+        <h3>Total Medicines</h3>
+        <h2 id="totalMedicines">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <h3>In Stock</h3>
+        <h2 id="totalStock">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h3>Low Stock</h3>
+       <h2 id="lowStockCount">0</h2>
+    </div>
+
+    <div class="card">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+        <h3>Today's Sales</h3>
+        <h2 id="todaySales">₹0</h2>
+    </div>
+
+</section>
+
+
+<!-- ================= ADD MEDICINE ================= -->
+
+<section id="addMedicineSection">
+
+    <h2>Add Medicine</h2>
+
+    <div class="medicine-form">
+
+        <input
+            type="text"
+            id="medicineName"
+            placeholder="Medicine Name"
+        >
+
+        <input
+            type="text"
+            id="medicineCompany"
+            placeholder="Company Name"
+        >
+
+        <input
+            type="number"
+            id="medicinePrice"
+            placeholder="Price"
+        >
+
+        <input
+            type="number"
+            id="medicineStock"
+            placeholder="Stock Quantity"
+        >
+
+        <input
+            type="date"
+            id="medicineExpiry"
+        >
+        <input
+    type="file"
+    id="medicineImage"
+    accept="image/*"
+>
+           <input 
+    type="time" 
+    id="openingTime" 
+    title="Opening Time"
+>
+
+<input 
+    type="time" 
+    id="closingTime" 
+    title="Closing Time"
+>
+        <button onclick="addMedicine()">
+            Add Medicine
+        </button>
+        <button
+    type="button"
+    id="setPharmacyLocationBtn"
+    onclick="setPharmacyLocation()">
+    <i class="fa-solid fa-location-dot"></i>
+    Set Pharmacy Location
+</button>
+
+<p id="pharmacyLocationStatus"></p>
+
+<div class="pharmacy-upi-box">
+    <h3><i class="fa-solid fa-qrcode"></i> Store UPI Payment Settings</h3>
+    <p>Set your store UPI ID to receive direct payments from customers:</p>
+    <div style="display:flex; gap:10px; margin-top:8px; align-items:center;">
+        <input type="text" id="pharmacyUpiInput" placeholder="e.g. apollopharmacy@okaxis or 9876543210@paytm" style="max-width:320px;">
+        <button type="button" onclick="savePharmacyUpiId()"><i class="fa-solid fa-floppy-disk"></i> Save UPI ID</button>
+    </div>
+    <small id="pharmacyUpiStatus" style="display:none; color:#0f9d58; font-weight:600; margin-top:5px;"></small>
+</div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= INVENTORY ================= -->
+
+<section id="inventorySection">
+
+    <h2>Medicine Inventory</h2>
+    <input
+    type="text"
+    id="inventorySearch"
+    placeholder="🔍 Search medicine..."
+    onkeyup="searchInventory()"
+>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Medicine</th>
+                <th>Company</th>
+                <th>Price</th>
+                <th>Expiry Date</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="inventoryTable">
+        </tbody>
+
+    </table>
+
+</section>
+
+
+<!-- ================= PURCHASE ================= -->
+
+<section id="purchaseSection">
+
+    <h2>Purchase Entry</h2>
+
+    <div class="medicine-form">
+
+        <input
+            type="text"
+            id="purchaseMedicine"
+            placeholder="Medicine Name"
+        >
+
+        <input
+            type="number"
+            id="purchaseQuantity"
+            placeholder="Purchase Quantity"
+        >
+
+        <input
+            type="number"
+            id="purchasePrice"
+            placeholder="Purchase Price"
+        >
+
+        <input
+            type="text"
+            id="supplierName"
+            placeholder="Supplier Name"
+        >
+
+        <button onclick="purchaseMedicine()">
+            Add Purchase
+        </button>
+
+    </div>
+    <h2>Purchase History</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Purchase Price</th>
+            <th>Supplier</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody id="purchaseHistoryTable">
+    </tbody>
+
+</table>
+
+</section>
+
+
+<!-- ================= SALES ================= -->
+
+<section id="salesSection">
+
+    <h2>Sales Entry</h2>
+
+    <div class="medicine-form">
+
+        <input
+            type="text"
+            id="salesMedicine"
+            placeholder="Medicine Name"
+        >
+
+        <input
+            type="number"
+            id="salesQuantity"
+            placeholder="Sale Quantity"
+        >
+
+        <input
+            type="number"
+            id="salesPrice"
+            placeholder="Selling Price"
+        >
+
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Customer Name"
+        >
+
+        <button onclick="salesMedicineEntry()">
+            Add Sale
+        </button>
+
+    </div>
+    <h2>Sales History</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Customer</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody id="salesHistoryTable">
+
+    </tbody>
+
+</table>
+
+</section>
+
+
+<!-- ================= LOW STOCK ================= -->
+
+<section id="lowStockSection">
+
+    <h2>⚠️ Low Stock Medicines</h2>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Medicine</th>
+                <th>Company</th>
+                <th>Expiry Date</th>
+                <th>Price</th>
+                <th>Current Stock</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="lowStockTable">
+        </tbody>
+
+    </table>
+
+</section>
+
+<section id="reservationSection">
+
+    <h2>📅 Medicine Reservations</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Medicine</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Payment Method</th>
+                <th>Payment Status</th>
+                <th>UTR / Ref ID</th>
+                <th>Customer Address</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="reservationTable">
+        </tbody>
+
+    </table>
+
+</section>
+
+<section id="reportsSection">
+
+    <h2>📊 Pharmacy Reports</h2>
+
+    <div class="dashboard-cards">
+
+        <div class="card">
+            <h3>Total Medicines</h3>
+            <h2 id="reportTotalMedicines">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Stock</h3>
+            <h2 id="reportTotalStock">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Low Stock</h3>
+            <h2 id="reportLowStock">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Sales</h3>
+            <h2 id="reportTotalSales">₹0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Purchases</h3>
+            <h2 id="reportTotalPurchases">₹0</h2>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="notificationsSection">
+
+    <h2>🔔 Notifications</h2>
+
+    <div id="notificationsList">
+        <p>No new notifications.</p>
+    </div>
+
+</section>
+<!-- ================= EXPIRY ALERTS ================= -->
+
+<section id="expirySection">
+
+    <h2>⏰ Expiry Alerts</h2>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Medicine</th>
+                <th>Company</th>
+                <th>Expiry Date</th>
+                <th>Stock</th>
+                <th>Status</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="expiryTable">
+        </tbody>
+
+    </table>
+
+</section>
+
+</main>
+
+<script src="api.js"></script>
+<script src="script.js"></script>
+<script>
+    console.log(
+        "Dashboard Pharmacy:",
+        localStorage.getItem("pharmacyName")
+    );
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const name =
+            localStorage.getItem("pharmacyName");
+
+        const element =
+            document.getElementById("loggedPharmacyName");
+
+        console.log("Saved Name:", name);
+        console.log("Element:", element);
+
+        if (name && element) {
+            element.innerText = name;
+        }
+
+        const savedUpi = localStorage.getItem("pharmacyUpiId");
+        const upiInput = document.getElementById("pharmacyUpiInput");
+        if (savedUpi && upiInput) {
+            upiInput.value = savedUpi;
+        }
+    });
+</script>
+<div id="customerMapModal" class="customer-map-modal">
+
+    <div class="customer-map-box">
+
+        <div class="customer-map-header">
+
+            <div>
+                <h2>📍 Customer Location</h2>
+                <p id="customerMapAddress">
+                    Customer location
+                </p>
+            </div>
+
+            <button
+                class="customer-map-close"
+                onclick="closeCustomerMap()">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="customerMap"></div>
+
+    </div>
+
+</div>
+</body>
+
+</html>

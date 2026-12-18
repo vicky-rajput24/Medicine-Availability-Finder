@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediFinder Login</title>
+    <!-- java "-Dspring.profiles.active=h2" -jar .\backend\target\medifinder-backend-1.0.0.jar -->
+
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-box">
+
+            <h1>Login</h1>
+
+            <!-- Login Tabs -->
+            <div class="login-tabs">
+
+                <button
+                    id="pharmacyTab"
+                    class="tab active"
+                    onclick="selectRole('pharmacy')">
+                    Pharmacy
+                </button>
+
+                <button
+                    id="customerTab"
+                    class="tab"
+                    onclick="selectRole('customer')">
+                    Customer
+                </button>
+
+                <button
+                    id="adminTab"
+                    class="tab"
+                    onclick="selectRole('admin')">
+                    Admin
+                </button>
+
+            </div>
+
+
+            <!-- Login Form -->
+
+            <form id="loginForm">
+
+                <label id="emailLabel">Pharmacy Email</label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email"
+                    required
+                >
+
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    required
+                >
+
+
+                <div class="forgot-password">
+
+                    <a href="#">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-button">
+                    Login
+                </button>
+
+            </form>
+            <div id="customerRegisterBox" style="display: none;">
+
+    <h2>Customer Registration</h2>
+
+    <form id="customerRegisterForm">
+
+        <label>Full Name</label>
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Enter your name"
+            required
+        >
+
+        <label>Mobile Number</label>
+        <input
+            type="tel"
+            id="customerMobile"
+            placeholder="Enter mobile number"
+            required
+        >
+
+        <label>Email</label>
+        <input
+            type="email"
+            id="customerRegisterEmail"
+            placeholder="Enter your email"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            id="customerRegisterPassword"
+            placeholder="Create password"
+            required
+        >
+
+        <label>Confirm Password</label>
+        <input
+            type="password"
+            id="customerConfirmPassword"
+            placeholder="Confirm password"
+            required
+        >
+
+        <button
+            type="submit"
+            class="login-button">
+            Create Account
+        </button>
+
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="#" id="backToLogin">
+            Login
+        </a>
+    </p>
+
+</div>
+
+
+  <p class="register-text" id="registerText">
+    Don't have an account?
+
+    <a href="#" id="registerLink">
+        Register
+    </a>
+</p>
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <script src="api.js"></script>
+    <script src="login.js"></script>
+
+</body>
+</html>

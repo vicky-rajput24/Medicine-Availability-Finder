@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MediFinder</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+    <!-- ===================================================
+         SIDEBAR NAVIGATION
+         =================================================== -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fa-solid fa-capsules"></i>
+            </div>
+            <div class="logo-text">
+                <h2>MediFinder</h2>
+                <span>Admin Console</span>
+            </div>
+            <button class="sidebar-close-btn" onclick="toggleSidebar()" title="Close Menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-category">Main</li>
+            <li class="nav-item active" onclick="switchSection('dashboard')">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Dashboard</span>
+            </li>
+
+            <li class="nav-category">Management</li>
+            <li class="nav-item" onclick="switchSection('customers')">
+                <i class="fa-solid fa-users"></i>
+                <span>Customer Management</span>
+                <span class="nav-badge" id="sidebarCustomerCount">0</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('pharmacies')">
+                <i class="fa-solid fa-store"></i>
+                <span>Pharmacy Management</span>
+                <span class="nav-badge" id="sidebarPharmacyCount">0</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('medicines')">
+                <i class="fa-solid fa-pills"></i>
+                <span>Medicine Management</span>
+                <span class="nav-badge" id="sidebarMedicineCount">0</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('reservations')">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Reservation Management</span>
+                <span class="nav-badge" id="sidebarReservationCount">0</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('orders')">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Order Management</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('payments')">
+                <i class="fa-solid fa-credit-card"></i>
+                <span>Payment Management</span>
+            </li>
+
+            <li class="nav-category">Insights & Help</li>
+            <li class="nav-item" onclick="switchSection('reports')">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Reports & Analytics</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('complaints')">
+                <i class="fa-solid fa-headset"></i>
+                <span>Complaints & Support</span>
+                <span class="nav-badge" id="sidebarComplaintsCount">0</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('notifications')">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Notifications</span>
+            </li>
+
+            <li class="nav-category">System</li>
+            <li class="nav-item" onclick="switchSection('security')">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Security & Logs</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('settings')">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Settings</span>
+            </li>
+            <li class="nav-item" onclick="switchSection('profile')">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Admin Profile</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="admin-mini-profile">
+                <div class="admin-avatar" id="miniAdminAvatar">A</div>
+                <div class="admin-info">
+                    <strong id="miniAdminName">Administrator</strong>
+                    <small id="miniAdminEmail">admin@gmail.com</small>
+                </div>
+                <button class="logout-icon-btn" onclick="adminLogout()" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================
+         MAIN VIEWPORT
+         =================================================== -->
+    <main class="admin-main">
+        <!-- Topbar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="breadcrumb-title">
+                    <h1 id="pageTitle">Dashboard Overview</h1>
+                    <p id="pageSubtitle">Real-time health of MediFinder Platform</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <a href="index.html" target="_blank" class="btn-secondary topbar-nav-link" style="font-size:12px; padding:6px 12px;" title="Live Customer Site">
+                    <i class="fa-solid fa-external-link"></i> <span class="hide-mobile">Customer Site</span>
+                </a>
+                <a href="pharmacy-dashboard.html" target="_blank" class="btn-secondary topbar-nav-link" style="font-size:12px; padding:6px 12px;" title="Pharmacy Portal">
+                    <i class="fa-solid fa-store"></i> <span class="hide-mobile">Pharmacy Portal</span>
+                </a>
+                <button class="topbar-action-btn" onclick="switchSection('notifications')" title="Broadcasts">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge-dot"></span>
+                </button>
+                <div class="admin-pill-btn" onclick="switchSection('profile')" title="Admin Profile">
+                    <div class="admin-pill-avatar" id="topbarAvatar">A</div>
+                    <span class="admin-pill-name hide-mobile" id="topbarAdminName">Super Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Sections -->
+        <div class="admin-content-area">
+
+            <!-- ===================================================
+                 1. DASHBOARD OVERVIEW
+                 =================================================== -->
+            <section id="section-dashboard" class="admin-section active">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statTotalCustomers">0</h3>
+                            <p>Total Customers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-store"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statTotalPharmacies">0</h3>
+                            <p>Partner Pharmacies</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-pills"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statTotalMedicines">0</h3>
+                            <p>Listed Medicines</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon amber"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statTotalReservations">0</h3>
+                            <p>Total Reservations</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon cyan"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statTotalRevenue">₹0</h3>
+                            <p>Platform Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-details">
+                            <h3 id="statLowStockCount">0</h3>
+                            <p>Low Stock Alerts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-chart-pie" style="color:var(--primary); margin-right:8px;"></i> Reservation & Order Status</h3>
+                            <span class="badge badge-info" id="overviewOrderCount">Active Orders</span>
+                        </div>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <div class="progress-labels">
+                                    <span>Accepted / Completed</span>
+                                    <strong id="progAcceptedPct">0%</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill green" id="progAcceptedBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-labels">
+                                    <span>Pending Pharmacy Action</span>
+                                    <strong id="progPendingPct">0%</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill amber" id="progPendingBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-labels">
+                                    <span>Rejected / Cancelled</span>
+                                    <strong id="progRejectedPct">0%</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill red" id="progRejectedBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-wallet" style="color:var(--accent); margin-right:8px;"></i> Payment Breakdown</h3>
+                        </div>
+                        <div class="progress-list">
+                            <div class="progress-item">
+                                <div class="progress-labels">
+                                    <span>UPI QR Payments</span>
+                                    <strong id="dashUpiTotal">₹0</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill green" id="dashUpiBar" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-labels">
+                                    <span>Cash on Delivery (COD)</span>
+                                    <strong id="dashCodTotal">₹0</strong>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill blue" id="dashCodBar" style="width: 50%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Recent Customer Reservations</h2>
+                    <button class="btn-secondary" onclick="switchSection('reservations')">View All</button>
+                </div>
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Medicine</th>
+                                    <th>Quantity</th>
+                                    <th>Pharmacy</th>
+                                    <th>Total</th>
+                                    <th>Payment Mode</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashRecentReservationsTable">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 2. CUSTOMER MANAGEMENT
+                 =================================================== -->
+            <section id="section-customers" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Customer Management</h2>
+                        <p>Manage all registered customer profiles, orders, and access permissions</p>
+                    </div>
+                    <button class="btn-primary" onclick="openModal('addCustomerModal')">
+                        <i class="fa-solid fa-user-plus"></i> Add New Customer
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="customerSearchInput" placeholder="Search by name, email, phone..." onkeyup="filterCustomers()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="customerStatusFilter" class="filter-select" onchange="filterCustomers()">
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="blocked">Blocked</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Email Address</th>
+                                    <th>Mobile Number</th>
+                                    <th>Orders Made</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 3. PHARMACY MANAGEMENT
+                 =================================================== -->
+            <section id="section-pharmacies" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Pharmacy Store Management</h2>
+                        <p>Verify store licenses, monitor stock counts, and manage store UPI payment settings</p>
+                    </div>
+                    <button class="btn-primary" onclick="openModal('addPharmacyModal')">
+                        <i class="fa-solid fa-plus-circle"></i> Onboard New Pharmacy
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="pharmacySearchInput" placeholder="Search store name or email..." onkeyup="filterPharmacies()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="pharmacyStatusFilter" class="filter-select" onchange="filterPharmacies()">
+                            <option value="all">All Pharmacies</option>
+                            <option value="verified">Verified</option>
+                            <option value="pending">Pending Approval</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Store Name</th>
+                                    <th>Email / ID</th>
+                                    <th>Medicines Count</th>
+                                    <th>Store UPI ID</th>
+                                    <th>Verification</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pharmacyTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 4. MEDICINE MANAGEMENT
+                 =================================================== -->
+            <section id="section-medicines" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Global Medicine Inventory</h2>
+                        <p>Inspect live catalog, check batch expiries, prices, and stock levels across all stores</p>
+                    </div>
+                    <button class="btn-primary" onclick="openModal('addMedicineModal')">
+                        <i class="fa-solid fa-pills"></i> Add Medicine
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="medicineSearchInput" placeholder="Search medicine, company..." onkeyup="filterMedicines()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="medicinePharmacyFilter" class="filter-select" onchange="filterMedicines()">
+                            <option value="all">All Pharmacies</option>
+                        </select>
+                        <select id="medicineStockFilter" class="filter-select" onchange="filterMedicines()">
+                            <option value="all">All Stock Status</option>
+                            <option value="available">Available (>10)</option>
+                            <option value="low">Low Stock (≤10)</option>
+                            <option value="out">Out of Stock (0)</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Company</th>
+                                    <th>Pharmacy</th>
+                                    <th>Price</th>
+                                    <th>Current Stock</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicinesTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 5. RESERVATION MANAGEMENT
+                 =================================================== -->
+            <section id="section-reservations" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Reservation Management</h2>
+                        <p>Complete ledger of all customer reservations across all partner pharmacies</p>
+                    </div>
+                    <button class="btn-secondary" onclick="exportReservationsCSV()">
+                        <i class="fa-solid fa-file-export"></i> Export CSV
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="reservationSearchInput" placeholder="Search customer, medicine, pharmacy..." onkeyup="filterReservations()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="reservationStatusFilter" class="filter-select" onchange="filterReservations()">
+                            <option value="all">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Accepted">Accepted</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Res ID</th>
+                                    <th>Customer</th>
+                                    <th>Medicine</th>
+                                    <th>Qty</th>
+                                    <th>Pharmacy</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservationsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 6. ORDER MANAGEMENT
+                 =================================================== -->
+            <section id="section-orders" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Order Dispatch & Delivery Logistics</h2>
+                        <p>Track order fulfillment, courier assignments, and delivery milestones</p>
+                    </div>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="orderSearchInput" placeholder="Search order ID, customer name..." onkeyup="filterOrders()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="orderStatusFilter" class="filter-select" onchange="filterOrders()">
+                            <option value="all">All Stages</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Items Ordered</th>
+                                    <th>Delivery Address</th>
+                                    <th>Fulfillment Store</th>
+                                    <th>Tracking Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 7. PAYMENT MANAGEMENT
+                 =================================================== -->
+            <section id="section-payments" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Payment Transactions & Auditing</h2>
+                        <p>UPI QR transactions, UTR numbers, Cash on Delivery receipts, and payouts</p>
+                    </div>
+                    <button class="btn-secondary" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Print Ledger
+                    </button>
+                </div>
+
+                <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-qrcode"></i></div>
+                        <div class="stat-details">
+                            <h3 id="payStatUpiTotal">₹0</h3>
+                            <p>UPI Collected</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-money-bill-wave"></i></div>
+                        <div class="stat-details">
+                            <h3 id="payStatCodTotal">₹0</h3>
+                            <p>COD Expected</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-details">
+                            <h3 id="payStatVerifiedCount">0</h3>
+                            <p>Verified Transactions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="paymentSearchInput" placeholder="Search UTR No, customer, store..." onkeyup="filterPayments()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="paymentModeFilter" class="filter-select" onchange="filterPayments()">
+                            <option value="all">All Modes</option>
+                            <option value="UPI">UPI</option>
+                            <option value="COD">Cash on Delivery</option>
+                        </select>
+                        <select id="paymentStatusFilter" class="filter-select" onchange="filterPayments()">
+                            <option value="all">All Status</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Refunded">Refunded</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>UTR / Ref ID</th>
+                                    <th>Customer</th>
+                                    <th>Store</th>
+                                    <th>Amount</th>
+                                    <th>Mode</th>
+                                    <th>Payment Status</th>
+                                    <th>Timestamp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 8. REPORTS & ANALYTICS
+                 =================================================== -->
+            <section id="section-reports" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Reports & Analytics</h2>
+                        <p>Platform sales reports, store performance metrics, and inventory health</p>
+                    </div>
+                    <button class="btn-primary" onclick="window.print()">
+                        <i class="fa-solid fa-file-pdf"></i> Export PDF Report
+                    </button>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-ranking-star" style="color:var(--warning); margin-right:8px;"></i> Top Selling Medicines</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th>Orders</th>
+                                        <th>Units Sold</th>
+                                        <th>Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topSellingMedicinesTable">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-trophy" style="color:var(--primary); margin-right:8px;"></i> Top Performing Stores</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pharmacy</th>
+                                        <th>Orders</th>
+                                        <th>Volume</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topPharmaciesTable">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger); margin-right:8px;"></i> Critical Stock & Expiry Risk Report</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Pharmacy</th>
+                                    <th>Current Stock</th>
+                                    <th>Expiry Date</th>
+                                    <th>Risk Level</th>
+                                </tr>
+                            </thead>
+                            <tbody id="criticalStockTable">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 9. COMPLAINTS & SUPPORT
+                 =================================================== -->
+            <section id="section-complaints" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Complaints & Customer Support</h2>
+                        <p>Manage customer feedback, pharmacy dispute tickets, and resolution timelines</p>
+                    </div>
+                    <button class="btn-primary" onclick="openModal('newTicketModal')">
+                        <i class="fa-solid fa-plus"></i> Create Support Ticket
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="complaintSearchInput" placeholder="Search ticket subject, user email..." onkeyup="filterComplaints()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="complaintStatusFilter" class="filter-select" onchange="filterComplaints()">
+                            <option value="all">All Status</option>
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Ticket ID</th>
+                                    <th>From</th>
+                                    <th>Name</th>
+                                    <th>Subject</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="complaintsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 10. NOTIFICATIONS BROADCAST
+                 =================================================== -->
+            <section id="section-notifications" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Broadcast Notifications</h2>
+                        <p>Send announcement alerts across customer portals and pharmacy dashboards</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-paper-plane"></i> Send System Broadcast</h3>
+                        <form onsubmit="handleSendBroadcast(event)">
+                            <div class="form-group">
+                                <label>Target Audience</label>
+                                <select id="broadcastAudience" required>
+                                    <option value="All Users">All Users (Customers & Pharmacies)</option>
+                                    <option value="Customers">Customers Only</option>
+                                    <option value="Pharmacies">Pharmacies Only</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Notification Title</label>
+                                <input type="text" id="broadcastTitle" placeholder="e.g. Server Maintenance Notice" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Message Content</label>
+                                <textarea id="broadcastMessage" rows="4" placeholder="Type the broadcast message..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority Level</label>
+                                <select id="broadcastPriority">
+                                    <option value="Normal">Normal</option>
+                                    <option value="Important">Important</option>
+                                    <option value="Urgent">Urgent / Alert</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width:100%;">
+                                <i class="fa-solid fa-bullhorn"></i> Send Broadcast Now
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Broadcast Log History</h3>
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Audience</th>
+                                        <th>Title</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="broadcastLogTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 11. SECURITY & ACTIVITY LOGS
+                 =================================================== -->
+            <section id="section-security" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Security & Audit Trail</h2>
+                        <p>Complete timestamped record of administrative actions and security events</p>
+                    </div>
+                    <button class="btn-secondary" onclick="clearActivityLogs()">
+                        <i class="fa-solid fa-trash-can"></i> Clear Old Logs
+                    </button>
+                </div>
+
+                <div class="admin-toolbar">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="logSearchInput" placeholder="Filter audit trail events..." onkeyup="filterActivityLogs()">
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Actor</th>
+                                    <th>Event Type</th>
+                                    <th>Activity Description</th>
+                                    <th>IP / Source</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityLogsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 12. SETTINGS
+                 =================================================== -->
+            <section id="section-settings" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Platform Settings</h2>
+                        <p>Configure platform commission rate, default fallback UPI ID, and operational modes</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Global Platform Settings</h3>
+                        <form onsubmit="handleSaveSettings(event)">
+                            <div class="form-group">
+                                <label>Platform Name</label>
+                                <input type="text" id="settingAppName" value="MediFinder" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Default Platform UPI ID</label>
+                                <input type="text" id="settingDefaultUpi" value="medifinder@upi" required>
+                                <small style="color:var(--dark-muted); font-size:11px;">Used as fallback for stores without a dedicated UPI ID</small>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Platform Commission (%)</label>
+                                    <input type="number" id="settingCommission" value="2.5" min="0" max="100" step="0.1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Support Helpline</label>
+                                    <input type="tel" id="settingHelpline" value="+91 98765 43210" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Official Support Email</label>
+                                <input type="email" id="settingSupportEmail" value="support@medifinder.in" required>
+                            </div>
+                            <button type="submit" class="btn-primary" style="margin-top:10px;">
+                                <i class="fa-solid fa-floppy-disk"></i> Save Configuration
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-toggle-on"></i> Operational Controls</h3>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>System Maintenance Mode</strong>
+                                <p style="font-size:12px; color:var(--dark-muted);">Displays maintenance screen to guest customers</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleMaintenance" onchange="toggleSystemControl('maintenance')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>New Customer Registrations</strong>
+                                <p style="font-size:12px; color:var(--dark-muted);">Allow new customer account signups</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleRegistration" checked onchange="toggleSystemControl('registration')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div>
+                                <strong>Direct UPI QR Payments</strong>
+                                <p style="font-size:12px; color:var(--dark-muted);">Enable dynamic UPI QR code at reservation checkout</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleUpiPayments" checked onchange="toggleSystemControl('upi')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 13. ADMIN PROFILE
+                 =================================================== -->
+            <section id="section-profile" class="admin-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Admin Profile & Security</h2>
+                        <p>Manage administrative account credentials, master contact, and active sessions</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-id-card"></i> Profile Details</h3>
+                        <form onsubmit="handleUpdateProfile(event)">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="adminProfileName" value="Super Administrator" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Admin Email Address</label>
+                                <input type="email" id="adminProfileEmail" value="admin@gmail.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Role & Access Level</label>
+                                <input type="text" value="Super Administrator (Full Root Access)" readonly style="background:#f8fafc; color:#64748b;">
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-user-check"></i> Update Profile Info
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fa-solid fa-lock"></i> Change Password</h3>
+                        <form onsubmit="handleChangePassword(event)">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" id="adminCurrentPass" placeholder="Enter current password" required>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" id="adminNewPass" placeholder="Enter new password" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" id="adminConfirmPass" placeholder="Confirm new password" required>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-key"></i> Update Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ===================================================
+         MODALS
+         =================================================== -->
+
+    <!-- Add Customer Modal -->
+    <div class="admin-modal" id="addCustomerModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-plus"></i> Add New Customer</h3>
+                <button class="modal-close-btn" onclick="closeModal('addCustomerModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddCustomer(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="newCustomerName" placeholder="Customer full name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="newCustomerMobile" placeholder="e.g. 9876543210" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="newCustomerEmail" placeholder="customer@gmail.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Password</label>
+                        <input type="password" id="newCustomerPass" placeholder="Create password" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addCustomerModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Pharmacy Modal -->
+    <div class="admin-modal" id="addPharmacyModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-store"></i> Onboard New Pharmacy</h3>
+                <button class="modal-close-btn" onclick="closeModal('addPharmacyModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddPharmacy(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Pharmacy Store Name</label>
+                        <input type="text" id="newPharmacyName" placeholder="e.g. CareWell Pharmacy" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Official Email</label>
+                            <input type="email" id="newPharmacyEmail" placeholder="store@gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Phone</label>
+                            <input type="tel" id="newPharmacyMobile" placeholder="Mobile / Landline" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Store UPI ID (For Direct Payments)</label>
+                        <input type="text" id="newPharmacyUpi" placeholder="e.g. carewell@okaxis" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Store Address</label>
+                        <textarea id="newPharmacyAddress" rows="2" placeholder="Full address" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addPharmacyModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Register Store</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Medicine Modal -->
+    <div class="admin-modal" id="addMedicineModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pills"></i> Add Medicine to Catalog</h3>
+                <button class="modal-close-btn" onclick="closeModal('addMedicineModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddMedicine(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" id="newMedName" placeholder="e.g. Paracetamol 650mg" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company / Brand</label>
+                            <input type="text" id="newMedCompany" placeholder="e.g. Cipla / Dolo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Assign Pharmacy Store</label>
+                            <select id="newMedPharmacy" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" id="newMedPrice" min="1" step="0.5" placeholder="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Stock Units</label>
+                            <input type="number" id="newMedStock" min="0" placeholder="100" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="date" id="newMedExpiry" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addMedicineModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Medicine Modal -->
+    <div class="admin-modal" id="editMedicineModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square"></i> Edit Medicine</h3>
+                <button class="modal-close-btn" onclick="closeModal('editMedicineModal')">&times;</button>
+            </div>
+            <form onsubmit="handleSaveEditMedicine(event)">
+                <input type="hidden" id="editMedId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" id="editMedName" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company</label>
+                            <input type="text" id="editMedCompany" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" id="editMedPrice" min="1" step="0.5" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Stock Quantity</label>
+                            <input type="number" id="editMedStock" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="date" id="editMedExpiry" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('editMedicineModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Tracking Status Modal -->
+    <div class="admin-modal" id="orderStatusModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-truck"></i> Update Order Status</h3>
+                <button class="modal-close-btn" onclick="closeModal('orderStatusModal')">&times;</button>
+            </div>
+            <form onsubmit="handleSaveOrderStatus(event)">
+                <input type="hidden" id="statusOrderId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Order ID</label>
+                        <input type="text" id="statusOrderDisplayId" readonly style="background:#f8fafc;">
+                    </div>
+                    <div class="form-group">
+                        <label>Update Delivery Stage</label>
+                        <select id="statusOrderSelect" required>
+                            <option value="Processing">Processing (At Store)</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('orderStatusModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Support Ticket Modal -->
+    <div class="admin-modal" id="newTicketModal">
+        <div class="admin-modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-headset"></i> Log Support Ticket</h3>
+                <button class="modal-close-btn" onclick="closeModal('newTicketModal')">&times;</button>
+            </div>
+            <form onsubmit="handleCreateTicket(event)">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Raised By</label>
+                            <select id="newTicketUserType">
+                                <option value="Customer">Customer</option>
+                                <option value="Pharmacy">Pharmacy Store</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select id="newTicketPriority">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>User Name & Contact</label>
+                        <input type="text" id="newTicketUserName" placeholder="e.g. Ramesh Kumar (9876543210)" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Issue Subject</label>
+                        <input type="text" id="newTicketSubject" placeholder="e.g. Delay in medicine reservation acceptance" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="newTicketDesc" rows="3" placeholder="Provide problem details..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('newTicketModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
